@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fff6ed;
+  --color-paper: #fffdf9;
+  --color-ink: #1c130d;
+  --color-ink-soft: #5b4c40;
+  --color-smoke: #f3e7da;
+  --color-flame: #ea4a0b;
+  --color-flame-deep: #c23a05;
+  --color-ember: #ff7a33;
+  --color-leaf: #12803c;
+  --color-leaf-soft: #e7f5ec;
+  --color-gold: #f7b32b;
+
+  --font-display: var(--font-bricolage), ui-serif, Georgia, serif;
+  --font-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(28, 19, 13, 0.06), 0 12px 32px -12px rgba(28, 19, 13, 0.18);
+  --shadow-pop: 0 2px 6px rgba(28, 19, 13, 0.08), 0 24px 48px -16px rgba(234, 74, 11, 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-flame);
+  color: #fff;
+}
+
+/* ---- scrollbar ---- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: #e3cdb8;
+  border-radius: 8px;
+  border: 2px solid var(--color-cream);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-flame);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ---- marquee ---- */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* ---- slow rotation (circular badge) ---- */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+/* ---- floating hero cards ---- */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.animate-floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+.animate-floaty-delayed {
+  animation: floaty 6s ease-in-out 1.2s infinite;
+}
+
+/* ---- grain texture ---- */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+}
+
+/* ---- underline scribble for hero accent ---- */
+.scribble {
+  position: relative;
+  white-space: nowrap;
+}
+.scribble::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.08em;
+  height: 0.14em;
+  background: var(--color-gold);
+  border-radius: 999px;
+  z-index: -1;
+  transform: rotate(-1deg) scaleX(0.98);
+}
+
+/* ---- receipt dashed divider ---- */
+.dashed-divider {
+  background-image: linear-gradient(
+    to right,
+    #d8c4b0 45%,
+    transparent 45%
+  );
+  background-size: 12px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+/* ---- switch (veg filter) ---- */
+.veg-switch {
+  appearance: none;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: #e0d2c2;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.veg-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.veg-switch:checked {
+  background: var(--color-leaf);
+}
+.veg-switch:checked::after {
+  transform: translateX(20px);
+}

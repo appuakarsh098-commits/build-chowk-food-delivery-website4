@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff1d9"/><stop offset="1" stop-color="#edb17b"/></linearGradient><linearGradient id="wrap" x2="0" y2="1"><stop stop-color="#f6d58f"/><stop offset="1" stop-color="#d58c4c"/></linearGradient></defs>
+  <rect width="1200" height="900" fill="url(#bg)"/><circle cx="180" cy="200" r="120" fill="#fff" opacity=".2"/>
+  <ellipse cx="620" cy="700" rx="330" ry="57" fill="#673729" opacity=".16"/>
+  <g transform="rotate(-28 600 500)"><path d="M375 335h425l-46 365H421z" fill="#fff3d8"/><path d="M400 355h375l-38 304H438z" fill="url(#wrap)"/><path d="M400 355q187 82 375 0" fill="#e7a34e"/><ellipse cx="588" cy="360" rx="187" ry="51" fill="#fff0bd"/>
+    <g fill="#5f8c43"><ellipse cx="494" cy="350" rx="18" ry="34" transform="rotate(-30 494 350)"/><ellipse cx="590" cy="332" rx="17" ry="32"/><ellipse cx="675" cy="354" rx="17" ry="31" transform="rotate(34 675 354)"/></g>
+    <g fill="#bd4931"><circle cx="540" cy="362" r="17"/><circle cx="628" cy="356" r="16"/></g>
+  </g>
+  <circle cx="860" cy="650" r="57" fill="#e8ddc7"/><circle cx="860" cy="650" r="40" fill="#faf7ea"/><circle cx="875" cy="635" r="10" fill="#5d8844"/>
+</svg>
