@@ -48,10 +48,19 @@ export async function POST(req: NextRequest) {
       });
 
       if (error || !data.user) {
-        const msg = error?.message?.toLowerCase().includes("email not confirmed")
-          ? "Please confirm your email address before logging in."
-          : "Invalid email or password.";
-        return NextResponse.json({ error: msg }, { status: 401 });
+        const requiresEmailConfirmation =
+          error?.message?.toLowerCase().includes("email not confirmed") ?? false;
+        return NextResponse.json(
+          {
+            error: requiresEmailConfirmation
+              ? "Please confirm your email address before logging in."
+              : "Invalid email or password.",
+            ...(requiresEmailConfirmation
+              ? { code: "email_not_confirmed" }
+              : {}),
+          },
+          { status: 401 }
+        );
       }
 
       const dbUser = await syncSupabaseUserToDb(data.user);

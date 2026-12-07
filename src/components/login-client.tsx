@@ -30,6 +30,7 @@ export function LoginClient({
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { refresh } = useAuth();
@@ -42,6 +43,7 @@ export function LoginClient({
     e?.preventDefault();
     setError(null);
     setNotice(null);
+    setNeedsEmailConfirmation(false);
     setBusy(true);
     try {
       const payload =
@@ -56,6 +58,7 @@ export function LoginClient({
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Something went wrong.");
+        setNeedsEmailConfirmation(data.code === "email_not_confirmed");
         return;
       }
       if (data.requiresEmailConfirmation) {
@@ -72,6 +75,29 @@ export function LoginClient({
         next.startsWith("/") && !next.startsWith("//") ? next : "/";
       router.push(destination || "/");
       router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    setError(null);
+    setNotice(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "The confirmation email could not be sent.");
+        return;
+      }
+      setNotice(data.message);
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -136,6 +162,7 @@ export function LoginClient({
                 setMode(m);
                 setError(null);
                 setNotice(null);
+                setNeedsEmailConfirmation(false);
               }}
               className={cn(
                 "rounded-xl py-2.5 text-sm font-bold transition-all",
@@ -221,6 +248,17 @@ export function LoginClient({
             <p className="rounded-xl bg-[#b03030]/10 px-4 py-3 text-sm font-semibold text-[#b03030]">
               {error}
             </p>
+          )}
+
+          {needsEmailConfirmation && mode === "login" && (
+            <button
+              type="button"
+              onClick={resendConfirmation}
+              disabled={busy}
+              className="text-sm font-bold text-flame underline-offset-4 hover:underline disabled:opacity-60"
+            >
+              Resend confirmation email
+            </button>
           )}
 
           {notice && (

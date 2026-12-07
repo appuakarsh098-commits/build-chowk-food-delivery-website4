@@ -45,6 +45,7 @@ The local database is temporary and is reset when the dev process stops.
 | `GET` | `/api/restaurants/:slug` | Get a restaurant and its menu |
 | `POST` | `/api/auth/signup` | Create an account |
 | `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/resend-confirmation` | Resend an email confirmation link |
 | `POST` | `/api/auth/logout` | Sign out |
 | `GET` | `/api/auth/me` | Get the current user |
 | `GET` | `/api/orders` | List the signed-in user's orders |
