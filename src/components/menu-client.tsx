@@ -332,7 +332,7 @@ export function MenuClient({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 90, opacity: 0 }}
             transition={{ type: "spring", damping: 26, stiffness: 300 }}
-            className="fixed inset-x-4 bottom-5 z-40 mx-auto max-w-2xl"
+            className="fixed inset-x-4 bottom-20 z-40 mx-auto max-w-2xl sm:bottom-5"
           >
             <button
               onClick={openCart}
