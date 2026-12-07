@@ -13,6 +13,7 @@ let child;
 let interrupted = false;
 
 process.env.DATABASE_URL = "postgresql://postgres:postgres@127.0.0.1:5432/postgres";
+process.env.CHOWK_LOCAL_DB = "true";
 
 function runNode(script, args = []) {
   return new Promise((resolve, reject) => {
@@ -37,7 +38,7 @@ try {
   await server.start();
 
   const steps = [
-    ["node_modules/drizzle-kit/bin.cjs", ["push", "--config=drizzle.config.json"]],
+    ["node_modules/drizzle-kit/bin.cjs", ["push", "--config=drizzle.config.ts"]],
     ["node_modules/tsx/dist/cli.mjs", ["src/db/seed.ts"]],
     ["node_modules/next/dist/bin/next", ["dev"]],
   ];

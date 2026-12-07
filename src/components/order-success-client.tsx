@@ -4,15 +4,13 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
-  ChefHat,
-  Bike,
   MapPin,
   ArrowRight,
   ReceiptText,
-  PartyPopper,
 } from "lucide-react";
-import { formatINR, formatDate, cn } from "@/lib/format";
+import { formatINR, formatDate } from "@/lib/format";
 import type { OrderItemSnapshot } from "@/db/schema";
+import { OrderActions, type ReviewDTO } from "./order-actions";
 
 type Props = {
   order: {
@@ -20,19 +18,14 @@ type Props = {
     restaurantName: string;
     items: OrderItemSnapshot[];
     total: number;
+    status: string;
+    review: ReviewDTO | null;
     address: string;
     paymentMethod: string;
     createdAt: string;
   };
   userName: string;
 };
-
-const STEPS = [
-  { label: "Order confirmed", icon: CheckCircle2, active: true },
-  { label: "Being prepared", icon: ChefHat, active: true, pulsing: true },
-  { label: "On the way", icon: Bike, active: false },
-  { label: "Delivered", icon: MapPin, active: false },
-];
 
 export function OrderSuccessClient({ order, userName }: Props) {
   return (
@@ -53,69 +46,31 @@ export function OrderSuccessClient({ order, userName }: Props) {
         className="mt-8 text-center"
       >
         <p className="flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-flame">
-          <PartyPopper className="h-4 w-4" /> Order placed
+          <ReceiptText className="h-4 w-4" /> Order details
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
           Thank you, {userName.split(" ")[0]}!
         </h1>
         <p className="mt-3 text-ink-soft">
-          Your order from <span className="font-bold text-ink">{order.restaurantName}</span>{" "}
-          is confirmed and being prepared right now.
+          Manage delivery and share feedback for your order from{" "}
+          <span className="font-bold text-ink">{order.restaurantName}</span>.
         </p>
         <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-smoke px-4 py-1.5 font-mono text-xs font-semibold text-ink-soft">
           Order #{order.id.slice(0, 8).toUpperCase()}
         </p>
       </motion.div>
 
-      {/* Timeline */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.45, duration: 0.6 }}
-        className="mt-10 rounded-3xl border border-smoke bg-paper p-7"
+        className="mt-10"
       >
-        <div className="flex items-center justify-between">
-          <p className="font-display text-lg font-bold">Arriving in ~32 min</p>
-          <span className="rounded-full bg-flame/10 px-3 py-1 text-xs font-bold text-flame">LIVE</span>
-        </div>
-        <div className="mt-6 flex items-start">
-          {STEPS.map((step, i) => (
-            <div key={step.label} className="flex flex-1 items-start last:flex-none">
-              <div className="flex flex-col items-center gap-2">
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.6 + i * 0.15, type: "spring", damping: 14 }}
-                  className={cn(
-                    "relative grid h-11 w-11 place-items-center rounded-full",
-                    step.active ? "bg-leaf text-white" : "bg-smoke text-ink-soft"
-                  )}
-                >
-                  {step.pulsing && (
-                    <span className="absolute inset-0 animate-ping rounded-full bg-leaf/50" />
-                  )}
-                  <step.icon className="h-5 w-5" />
-                </motion.span>
-                <span
-                  className={cn(
-                    "text-center text-[11px] font-bold leading-tight",
-                    step.active ? "text-ink" : "text-ink-soft/60"
-                  )}
-                >
-                  {step.label}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div
-                  className={cn(
-                    "mx-2 mt-5 h-0.5 flex-1 rounded-full",
-                    i === 0 ? "bg-leaf" : "bg-smoke"
-                  )}
-                />
-              )}
-            </div>
-          ))}
-        </div>
+        <OrderActions
+          orderId={order.id}
+          initialStatus={order.status}
+          initialReview={order.review}
+        />
       </motion.div>
 
       {/* Summary */}

@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ReceiptText, RotateCcw, MapPin, ChevronRight, Package } from "lucide-react";
-import { formatINR, formatDate, cn } from "@/lib/format";
+import { formatINR, formatDate } from "@/lib/format";
 import { useCart, useToast } from "./providers";
+import { OrderActions, type ReviewDTO } from "./order-actions";
 import type { OrderItemSnapshot } from "@/db/schema";
 
 export type OrderDTO = {
@@ -22,6 +23,7 @@ export type OrderDTO = {
   address: string;
   paymentMethod: string;
   createdAt: string;
+  review: ReviewDTO | null;
 };
 
 export function OrdersClient({
@@ -104,16 +106,6 @@ export function OrdersClient({
                   <p className="truncate font-display text-lg font-bold">{order.restaurantName}</p>
                   <p className="text-xs text-ink-soft">{formatDate(order.createdAt)}</p>
                 </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold",
-                    order.status === "DELIVERED"
-                      ? "bg-leaf-soft text-leaf"
-                      : "bg-flame/10 text-flame"
-                  )}
-                >
-                  {order.status === "DELIVERED" ? "Delivered" : "Arriving soon"}
-                </span>
               </div>
 
               <div className="px-6 py-5">
@@ -141,6 +133,14 @@ export function OrdersClient({
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Reorder
                   </button>
+                </div>
+
+                <div className="mt-5">
+                  <OrderActions
+                    orderId={order.id}
+                    initialStatus={order.status}
+                    initialReview={order.review}
+                  />
                 </div>
 
                 <p className="mt-4 flex items-start gap-1.5 text-xs text-ink-soft">

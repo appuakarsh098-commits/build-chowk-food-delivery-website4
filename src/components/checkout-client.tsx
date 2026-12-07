@@ -85,8 +85,7 @@ export function CheckoutClient() {
         </span>
         <h1 className="font-display text-3xl font-extrabold">Log in to check out</h1>
         <p className="text-ink-soft">
-          You need an account to place an order. Use the demo account — it takes
-          one click.
+          You need an account to place an order. Log in or create an account to continue.
         </p>
         <Link
           href="/login?next=/checkout"

@@ -1,7 +1,9 @@
+import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { db } from "./index";
 import { restaurants, menuItems, users, orders } from "./schema";
 import { hashPassword } from "../lib/password";
+import { DEMO_CREDENTIALS } from "../lib/data";
 
 const IMG = {
   hero: "/images/hero.svg",
@@ -340,14 +342,19 @@ async function seed() {
     console.log(`  ✓ ${inserted.name} (${menu.length} items)`);
   }
 
-  console.log("Creating demo account...");
+  if (process.env.CHOWK_LOCAL_DB !== "true") {
+    console.log("Seed complete. Restaurants and menus are ready.");
+    return;
+  }
+
+  console.log("Creating local demo account...");
   const [demoUser] = await db
     .insert(users)
     .values({
       name: "Demo Foodie",
-      email: "demo@chowk.in",
+      email: DEMO_CREDENTIALS.email,
       phone: "98765 43210",
-      passwordHash: hashPassword("chowk123"),
+      passwordHash: hashPassword(DEMO_CREDENTIALS.password),
     })
     .returning();
 
@@ -379,7 +386,7 @@ async function seed() {
     });
   }
 
-  console.log("Seed complete. Demo login → demo@chowk.in / chowk123");
+  console.log("Seed complete. Local demo login → demo@chowk.in / chowk123");
 }
 
 seed()

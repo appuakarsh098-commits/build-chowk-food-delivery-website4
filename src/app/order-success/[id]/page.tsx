@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orders } from "@/db/schema";
+import { orders, reviews } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { OrderSuccessClient } from "@/components/order-success-client";
 
@@ -24,6 +24,12 @@ export default async function OrderSuccessPage({
 
   if (!order) notFound();
 
+  const [review] = await db
+    .select()
+    .from(reviews)
+    .where(eq(reviews.orderId, order.id))
+    .limit(1);
+
   return (
     <OrderSuccessClient
       order={{
@@ -31,6 +37,14 @@ export default async function OrderSuccessPage({
         restaurantName: order.restaurantName,
         items: order.items,
         total: order.total,
+        status: order.status,
+        review: review
+          ? {
+              rating: review.rating,
+              comment: review.comment,
+              createdAt: review.createdAt.toISOString(),
+            }
+          : null,
         address: order.address,
         paymentMethod: order.paymentMethod,
         createdAt: order.createdAt.toISOString(),

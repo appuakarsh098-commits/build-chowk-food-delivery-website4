@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ShoppingBag,
   UtensilsCrossed,
+  Clock3,
 } from "lucide-react";
 import type { RestaurantCardData } from "@/lib/data";
 import { formatINR, cn } from "@/lib/format";
@@ -120,7 +121,14 @@ export function MenuClient({
       {/* Restaurant header */}
       <div className="grain relative mt-5 overflow-hidden rounded-[32px] bg-ink text-cream">
         <div className="absolute inset-y-0 right-0 w-1/2 opacity-30 [mask-image:linear-gradient(to_left,black,transparent)]">
-          <Image src={restaurant.imageUrl} alt="" fill className="object-cover" sizes="50vw" />
+          <Image
+            src={restaurant.imageUrl}
+            alt=""
+            fill
+            className="object-cover"
+            sizes="50vw"
+            loading="eager"
+          />
         </div>
         <div className="relative p-7 sm:p-10">
           <div className="flex flex-wrap items-center gap-3">
@@ -232,58 +240,61 @@ export function MenuClient({
               {category}
               <span className="ml-3 text-sm font-semibold text-ink-soft">({items.length})</span>
             </h2>
-            <div className="mt-2">
-              {items.map((item) => {
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {items.map((item, itemIndex) => {
                 const qty = getQty(item.id);
                 return (
-                  <div key={item.id} className="flex gap-4 border-b border-smoke py-6 last:border-0 sm:gap-6">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <VegBadge veg={item.isVeg} />
+                  <article
+                    key={item.id}
+                    className="group overflow-hidden rounded-3xl border border-smoke bg-paper shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-pop"
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden bg-smoke">
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.name}
+                        fill
+                        className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        sizes="(max-width: 640px) 100vw, 50vw"
+                        loading={
+                          category === groups[0]?.[0] && itemIndex === 0
+                            ? "eager"
+                            : "lazy"
+                        }
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
+                      <div className="absolute left-3 top-3 flex items-center gap-2">
+                        <span className="grid h-7 w-7 place-items-center rounded-lg bg-paper/95 shadow-sm" aria-label={item.isVeg ? "Vegetarian" : "Non-vegetarian"}>
+                          <VegBadge veg={item.isVeg} />
+                        </span>
                         {item.isBestseller && (
-                          <span className="flex items-center gap-1 text-xs font-bold text-flame">
+                          <span className="flex items-center gap-1 rounded-full bg-paper/95 px-2.5 py-1 text-[11px] font-bold text-flame shadow-sm">
                             <Flame className="h-3.5 w-3.5 fill-flame" /> Bestseller
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2 text-lg font-bold leading-snug">{item.name}</h3>
-                      <p className="mt-0.5 font-semibold">{formatINR(item.price)}</p>
-                      <p className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-ink-soft">
-                        {item.description}
-                      </p>
-                    </div>
-                    <div className="relative w-32 shrink-0 sm:w-40">
-                      <div className="relative h-28 w-full overflow-hidden rounded-2xl shadow-card sm:h-32">
-                        <Image
-                          src={item.imageUrl}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                          sizes="160px"
-                        />
-                      </div>
-                      <div className="absolute -bottom-3 left-1/2 -translate-x-1/2">
+                      <div className="absolute bottom-3 right-3">
                         {qty === 0 ? (
                           <button
                             onClick={() => handleAdd(item)}
-                            className="rounded-xl border border-smoke bg-paper px-7 py-2 text-sm font-extrabold uppercase tracking-wide text-flame shadow-card transition-all hover:bg-flame hover:text-white active:scale-95"
+                            className="flex items-center gap-1.5 rounded-xl border border-smoke bg-paper px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-flame shadow-card transition-all hover:bg-flame hover:text-white active:scale-95"
+                            aria-label={`Add ${item.name} to cart`}
                           >
-                            Add
+                            Add <Plus className="h-4 w-4" />
                           </button>
                         ) : (
                           <div className="flex items-center gap-1 rounded-xl bg-flame px-1.5 py-1.5 text-white shadow-pop">
                             <button
                               onClick={() => decrement(item.id)}
-                              className="grid h-6 w-6 place-items-center rounded-lg transition-colors hover:bg-white/20"
-                              aria-label="Decrease"
+                              className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/20"
+                              aria-label={`Remove one ${item.name}`}
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
                             <span className="w-5 text-center text-sm font-bold">{qty}</span>
                             <button
                               onClick={() => increment(item.id)}
-                              className="grid h-6 w-6 place-items-center rounded-lg transition-colors hover:bg-white/20"
-                              aria-label="Increase"
+                              className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/20"
+                              aria-label={`Add one ${item.name}`}
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
@@ -291,7 +302,18 @@ export function MenuClient({
                         )}
                       </div>
                     </div>
-                  </div>
+                    <div className="p-4 sm:p-5">
+                      <h3 className="font-display text-lg font-bold leading-snug">{item.name}</h3>
+                      <p className="mt-1 text-base font-extrabold text-flame">{formatINR(item.price)}</p>
+                      <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-relaxed text-ink-soft">
+                        {item.description}
+                      </p>
+                      <div className="mt-4 flex items-center gap-1.5 border-t border-smoke pt-3 text-xs font-semibold text-ink-soft">
+                        <Clock3 className="h-3.5 w-3.5 text-flame" />
+                        Freshly prepared
+                      </div>
+                    </div>
+                  </article>
                 );
               })}
             </div>

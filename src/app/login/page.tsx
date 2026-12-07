@@ -4,12 +4,15 @@ import { LoginClient } from "@/components/login-client";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; mode?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, mode } = await searchParams;
   return (
     <Suspense>
-      <LoginClient next={next ?? "/"} />
+      <LoginClient
+        next={next ?? "/"}
+        initialMode={mode === "signup" ? "signup" : "login"}
+      />
     </Suspense>
   );
 }

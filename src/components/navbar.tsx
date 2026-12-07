@@ -14,7 +14,7 @@ import {
   BadgePercent,
   UtensilsCrossed,
 } from "lucide-react";
-import { useAuth, useCart } from "./providers";
+import { useAuth, useCart, type AuthUser } from "./providers";
 
 function Logo() {
   return (
@@ -29,25 +29,16 @@ function Logo() {
   );
 }
 
-export function Navbar() {
-  const { user, loading, logout } = useAuth();
-  const { count, openCart } = useCart();
-  const [scrolled, setScrolled] = useState(false);
+function AccountMenu({
+  user,
+  logout,
+}: {
+  user: AuthUser;
+  logout: () => Promise<void>;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
   const router = useRouter();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -57,6 +48,62 @@ export function Navbar() {
     };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        onClick={() => setMenuOpen((v) => !v)}
+        className="flex items-center gap-2 rounded-full border border-smoke bg-paper py-1.5 pl-1.5 pr-3 transition-shadow hover:shadow-card"
+      >
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-flame text-sm font-bold text-white">
+          {user.name.charAt(0).toUpperCase()}
+        </span>
+        <span className="hidden max-w-[100px] truncate text-sm font-semibold sm:inline">
+          {user.name.split(" ")[0]}
+        </span>
+        <ChevronDown className={`h-4 w-4 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
+      </button>
+      {menuOpen && (
+        <div className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-2xl border border-smoke bg-paper p-1.5 shadow-card">
+          <div className="px-3 py-2.5">
+            <p className="truncate text-sm font-bold">{user.name}</p>
+            <p className="truncate text-xs text-ink-soft">{user.email}</p>
+          </div>
+          <div className="dashed-divider mx-2" />
+          <Link
+            href="/orders"
+            className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-smoke hover:text-ink"
+          >
+            <ReceiptText className="h-4 w-4" /> My Orders
+          </Link>
+          <button
+            onClick={async () => {
+              await logout();
+              setMenuOpen(false);
+              router.refresh();
+            }}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-flame transition-colors hover:bg-flame/10"
+          >
+            <LogOut className="h-4 w-4" /> Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Navbar() {
+  const { user, loading, logout } = useAuth();
+  const { count, openCart } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -120,53 +167,23 @@ export function Navbar() {
         {loading ? (
           <div className="h-10 w-10 animate-pulse rounded-full bg-smoke" />
         ) : user ? (
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-full border border-smoke bg-paper py-1.5 pl-1.5 pr-3 transition-shadow hover:shadow-card"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-flame text-sm font-bold text-white">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-              <span className="hidden max-w-[100px] truncate text-sm font-semibold sm:inline">
-                {user.name.split(" ")[0]}
-              </span>
-              <ChevronDown className={`h-4 w-4 transition-transform ${menuOpen ? "rotate-180" : ""}`} />
-            </button>
-            {menuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-2xl border border-smoke bg-paper p-1.5 shadow-card">
-                <div className="px-3 py-2.5">
-                  <p className="truncate text-sm font-bold">{user.name}</p>
-                  <p className="truncate text-xs text-ink-soft">{user.email}</p>
-                </div>
-                <div className="dashed-divider mx-2" />
-                <Link
-                  href="/orders"
-                  className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-smoke hover:text-ink"
-                >
-                  <ReceiptText className="h-4 w-4" /> My Orders
-                </Link>
-                <button
-                  onClick={async () => {
-                    await logout();
-                    setMenuOpen(false);
-                    router.refresh();
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-flame transition-colors hover:bg-flame/10"
-                >
-                  <LogOut className="h-4 w-4" /> Log out
-                </button>
-              </div>
-            )}
-          </div>
+          <AccountMenu key={pathname} user={user} logout={logout} />
         ) : (
-          <Link
-            href="/login"
-            className="flex items-center gap-2 rounded-full border border-ink/15 bg-paper px-4 py-2.5 text-sm font-bold text-ink transition-all hover:border-flame hover:text-flame active:scale-95"
-          >
-            <UserIcon className="h-4 w-4" />
-            <span className="hidden sm:inline">Sign in</span>
-          </Link>
+          <>
+            <Link
+              href="/login"
+              className="hidden rounded-full px-3 py-2.5 text-sm font-bold text-ink-soft transition-colors hover:text-flame sm:inline-flex"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/login?mode=signup"
+              className="flex items-center gap-2 rounded-full bg-flame px-4 py-2.5 text-sm font-bold text-white shadow-pop transition-all hover:bg-flame-deep active:scale-95"
+            >
+              <UserIcon className="h-4 w-4" />
+              <span>Create account</span>
+            </Link>
+          </>
         )}
       </div>
     </header>

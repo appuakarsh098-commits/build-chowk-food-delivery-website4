@@ -1,8 +1,11 @@
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
+import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { db } from "@/db";
 import { sessions, users, type User } from "@/db/schema";
 import { generateToken } from "./password";
+import { isSupabaseAuthConfigured } from "./supabase/config";
+import { createSupabaseServerClient } from "./supabase/server";
 
 export const SESSION_COOKIE = "chowk_session";
 const SESSION_DAYS = 30;
@@ -16,12 +19,18 @@ export async function createSession(userId: string) {
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
     expires: expiresAt,
   });
 }
 
 export async function destroySession() {
+  if (isSupabaseAuthConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.signOut();
+  }
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) {
@@ -30,7 +39,77 @@ export async function destroySession() {
   }
 }
 
+export async function syncSupabaseUserToDb(
+  authUser: Pick<SupabaseAuthUser, "id" | "email" | "user_metadata">,
+  overrides?: { name?: string; phone?: string | null }
+): Promise<User> {
+  const email = (authUser.email ?? "").toLowerCase().trim();
+  const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
+  const fallbackName = email.split("@")[0] || "Chowk User";
+  const rawName =
+    overrides?.name ??
+    (typeof meta.name === "string" ? meta.name : undefined) ??
+    (typeof meta.full_name === "string" ? meta.full_name : undefined) ??
+    fallbackName;
+  const name = rawName.trim() || fallbackName;
+  const phone =
+    overrides?.phone !== undefined
+      ? overrides.phone
+      : typeof meta.phone === "string" && meta.phone.trim()
+        ? meta.phone.trim()
+        : null;
+
+  const [byId] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, authUser.id))
+    .limit(1);
+  if (byId) return byId;
+
+  if (email) {
+    const [byEmail] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    if (byEmail) return byEmail;
+  }
+
+  const [inserted] = await db
+    .insert(users)
+    .values({
+      id: authUser.id,
+      name,
+      email,
+      phone,
+      passwordHash: null,
+    })
+    .onConflictDoNothing()
+    .returning();
+
+  if (inserted) return inserted;
+
+  const [retried] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, authUser.id))
+    .limit(1);
+  if (retried) return retried;
+
+  throw new Error("Could not sync Supabase user to database.");
+}
+
 export async function getSessionUser(): Promise<User | null> {
+  if (isSupabaseAuthConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (error || !user) return null;
+    return await syncSupabaseUserToDb(user);
+  }
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;

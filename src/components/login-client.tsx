@@ -12,35 +12,43 @@ import {
   Phone,
   ArrowRight,
   Loader2,
-  Sparkles,
-  KeyRound,
 } from "lucide-react";
 import { useAuth, useToast } from "./providers";
-import { DEMO_CREDENTIALS } from "@/lib/data";
 import { cn } from "@/lib/format";
 
-export function LoginClient({ next }: { next: string }) {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+export function LoginClient({
+  next,
+  initialMode = "login",
+}: {
+  next: string;
+  initialMode?: "login" | "signup";
+}) {
+  const [mode, setMode] = useState<"login" | "signup">(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const { refresh } = useAuth();
   const { push } = useToast();
 
-  const submit = async (e?: React.FormEvent, creds?: { email: string; password: string }) => {
+  const submit = async (
+    e?: React.FormEvent,
+    submitMode = mode
+  ) => {
     e?.preventDefault();
     setError(null);
+    setNotice(null);
     setBusy(true);
     try {
       const payload =
-        mode === "login"
-          ? { email: creds?.email ?? email, password: creds?.password ?? password }
+        submitMode === "login"
+          ? { email, password }
           : { name, email, phone, password };
-      const res = await fetch(`/api/auth/${mode === "login" ? "login" : "signup"}`, {
+      const res = await fetch(`/api/auth/${submitMode === "login" ? "login" : "signup"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -50,22 +58,25 @@ export function LoginClient({ next }: { next: string }) {
         setError(data.error ?? "Something went wrong.");
         return;
       }
+      if (data.requiresEmailConfirmation) {
+        setNotice(
+          data.message ??
+            "Account created! Please check your email to confirm, then log in."
+        );
+        setMode("login");
+        return;
+      }
       await refresh();
       push(`Welcome${data.user?.name ? `, ${data.user.name.split(" ")[0]}` : ""}!`);
-      router.push(next || "/");
+      const destination =
+        next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      router.push(destination || "/");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
       setBusy(false);
     }
-  };
-
-  const loginWithDemo = () => {
-    setMode("login");
-    setEmail(DEMO_CREDENTIALS.email);
-    setPassword(DEMO_CREDENTIALS.password);
-    void submit(undefined, DEMO_CREDENTIALS);
   };
 
   return (
@@ -124,6 +135,7 @@ export function LoginClient({ next }: { next: string }) {
               onClick={() => {
                 setMode(m);
                 setError(null);
+                setNotice(null);
               }}
               className={cn(
                 "rounded-xl py-2.5 text-sm font-bold transition-all",
@@ -146,6 +158,8 @@ export function LoginClient({ next }: { next: string }) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Aarav Sharma"
+                    autoComplete="name"
+                    maxLength={100}
                     required
                     className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink-soft/50"
                   />
@@ -156,9 +170,12 @@ export function LoginClient({ next }: { next: string }) {
                 <div className="flex items-center gap-2.5 rounded-2xl border border-smoke bg-paper px-4 py-3.5 focus-within:border-flame">
                   <Phone className="h-4 w-4 shrink-0 text-ink-soft" />
                   <input
+                    type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="98765 43210"
+                    autoComplete="tel"
+                    maxLength={40}
                     className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink-soft/50"
                   />
                 </div>
@@ -175,6 +192,7 @@ export function LoginClient({ next }: { next: string }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                autoComplete="email"
                 required
                 className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink-soft/50"
               />
@@ -190,6 +208,9 @@ export function LoginClient({ next }: { next: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === "signup" ? "Minimum 6 characters" : "Your password"}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                minLength={mode === "signup" ? 6 : undefined}
+                maxLength={128}
                 required
                 className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink-soft/50"
               />
@@ -199,6 +220,12 @@ export function LoginClient({ next }: { next: string }) {
           {error && (
             <p className="rounded-xl bg-[#b03030]/10 px-4 py-3 text-sm font-semibold text-[#b03030]">
               {error}
+            </p>
+          )}
+
+          {notice && (
+            <p className="rounded-xl bg-leaf/15 px-4 py-3 text-sm font-semibold text-leaf">
+              {notice}
             </p>
           )}
 
@@ -218,30 +245,6 @@ export function LoginClient({ next }: { next: string }) {
           </button>
         </form>
 
-        {/* Demo account */}
-        <div className="mt-6 rounded-2xl border-2 border-dashed border-flame/40 bg-flame/5 p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-flame">
-            <Sparkles className="h-4 w-4" />
-            Just exploring? Use the demo account
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-            <span className="flex items-center gap-1.5 text-ink-soft">
-              <Mail className="h-3.5 w-3.5" />
-              <span className="font-mono font-semibold text-ink">{DEMO_CREDENTIALS.email}</span>
-            </span>
-            <span className="flex items-center gap-1.5 text-ink-soft">
-              <KeyRound className="h-3.5 w-3.5" />
-              <span className="font-mono font-semibold text-ink">{DEMO_CREDENTIALS.password}</span>
-            </span>
-          </div>
-          <button
-            onClick={loginWithDemo}
-            disabled={busy}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-3 text-sm font-bold text-cream transition-all hover:bg-flame active:scale-[0.98] disabled:opacity-60"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "One-click demo login"}
-          </button>
-        </div>
       </motion.div>
     </div>
   );
