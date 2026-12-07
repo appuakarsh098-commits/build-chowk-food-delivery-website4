@@ -30,7 +30,7 @@ const PAYMENT_METHODS = [
 
 export function CheckoutClient() {
   const { user, loading } = useAuth();
-  const { items, restaurant, subtotal, increment, decrement, clearCart, count } = useCart();
+  const { ready: cartReady, items, restaurant, subtotal, increment, decrement, clearCart, count } = useCart();
   const { push } = useToast();
   const router = useRouter();
 
@@ -69,7 +69,7 @@ export function CheckoutClient() {
     }
   };
 
-  if (loading) {
+  if (loading || !cartReady) {
     return (
       <div className="grid min-h-[70vh] place-items-center pt-24">
         <Loader2 className="h-8 w-8 animate-spin text-flame" />

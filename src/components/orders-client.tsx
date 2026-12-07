@@ -33,7 +33,7 @@ export function OrdersClient({
   orders: OrderDTO[];
   userName: string;
 }) {
-  const { loadCart, openCart } = useCart();
+  const { ready: cartReady, loadCart, openCart } = useCart();
   const { push } = useToast();
 
   const reorder = (order: OrderDTO) => {
@@ -129,7 +129,8 @@ export function OrdersClient({
                   </div>
                   <button
                     onClick={() => reorder(order)}
-                    className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-cream transition-all hover:bg-flame active:scale-95"
+                    disabled={!cartReady}
+                    className="flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-cream transition-all hover:bg-flame active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Reorder
                   </button>

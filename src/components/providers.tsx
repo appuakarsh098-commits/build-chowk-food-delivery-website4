@@ -99,6 +99,7 @@ export function useAuth() {
 /* ---------------------------------- Cart ---------------------------------- */
 
 type CartCtx = {
+  ready: boolean;
   items: CartItem[];
   restaurant: CartRestaurant | null;
   isOpen: boolean;
@@ -219,6 +220,7 @@ function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      ready: hydrated,
       items,
       restaurant,
       isOpen,
@@ -235,7 +237,7 @@ function CartProvider({ children }: { children: ReactNode }) {
       loadCart,
       getQty,
     }),
-    [items, restaurant, isOpen, count, subtotal, addItem, replaceCart, increment, decrement, removeItem, clearCart, loadCart, getQty]
+    [hydrated, items, restaurant, isOpen, count, subtotal, addItem, replaceCart, increment, decrement, removeItem, clearCart, loadCart, getQty]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -339,7 +339,7 @@ export function HomeClient({ restaurants }: { restaurants: RestaurantCardData[] 
 
         <Reveal delay={0.1}>
           <div ref={railRef} className="no-scrollbar -mx-4 mt-8 flex gap-6 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            {CATEGORIES.map((c) => (
+            {CATEGORIES.map((c, index) => (
               <button
                 key={c.name}
                 onClick={() => applySearch(c.match)}
@@ -352,6 +352,7 @@ export function HomeClient({ restaurants }: { restaurants: RestaurantCardData[] 
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                     sizes="112px"
+                    loading={index === 0 ? "eager" : "lazy"}
                   />
                 </div>
                 <p className="mt-3 text-sm font-bold text-ink-soft transition-colors group-hover:text-flame">

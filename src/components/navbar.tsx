@@ -95,7 +95,7 @@ function AccountMenu({
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
-  const { count, openCart } = useCart();
+  const { ready: cartReady, count, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -153,7 +153,8 @@ export function Navbar() {
 
         <button
           onClick={openCart}
-          className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-flame active:scale-95"
+          disabled={!cartReady}
+          className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-all hover:bg-flame active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <ShoppingBag className="h-4 w-4" />
           <span className="hidden sm:inline">Cart</span>

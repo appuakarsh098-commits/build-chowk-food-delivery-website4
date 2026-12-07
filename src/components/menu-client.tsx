@@ -65,7 +65,7 @@ export function MenuClient({
     item: Omit<MenuItemDTO, "category" | "description" | "isBestseller">;
   } | null>(null);
 
-  const { addItem, replaceCart, increment, decrement, getQty, count, subtotal, restaurant: cartRest, openCart } = useCart();
+  const { ready, addItem, replaceCart, increment, decrement, getQty, count, subtotal, restaurant: cartRest, openCart } = useCart();
   const { push } = useToast();
 
   const cartRestaurant: CartRestaurant = {
@@ -276,7 +276,8 @@ export function MenuClient({
                         {qty === 0 ? (
                           <button
                             onClick={() => handleAdd(item)}
-                            className="flex items-center gap-1.5 rounded-xl border border-smoke bg-paper px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-flame shadow-card transition-all hover:bg-flame hover:text-white active:scale-95"
+                            disabled={!ready}
+                            className="flex items-center gap-1.5 rounded-xl border border-smoke bg-paper px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide text-flame shadow-card transition-all hover:bg-flame hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
                             aria-label={`Add ${item.name} to cart`}
                           >
                             Add <Plus className="h-4 w-4" />
