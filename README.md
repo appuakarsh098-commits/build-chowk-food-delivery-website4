@@ -53,8 +53,9 @@ The local database is temporary and is reset when the dev process stops.
 | `POST` | `/api/orders/:id/review` | Submit a review for a delivered order |
 
 Order creation accepts `items` (`id` and `qty`), `address`, and one of `UPI`,
-`CARD`, or `COD`. Payment selection is currently demonstrational; the app does
-not charge cards or process UPI payments.
+`CARD`, or `COD`. Each item quantity must be from 1 to 20, and the delivery
+address must be from 10 to 500 characters. Payment selection is currently
+demonstrational; the app does not charge cards or process UPI payments.
 
 Orders can be cancelled or marked received while their status is `PLACED`.
 Confirming receipt changes the status to `DELIVERED`; delivered orders can be

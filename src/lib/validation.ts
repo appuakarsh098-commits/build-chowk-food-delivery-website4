@@ -1,3 +1,7 @@
+export const MAX_ORDER_ITEM_QUANTITY = 20;
+export const MIN_DELIVERY_ADDRESS_LENGTH = 10;
+export const MAX_DELIVERY_ADDRESS_LENGTH = 500;
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -25,6 +29,6 @@ export function isOrderItem(
     typeof value.qty === "number" &&
     Number.isInteger(value.qty) &&
     value.qty >= 1 &&
-    value.qty <= 20
+    value.qty <= MAX_ORDER_ITEM_QUANTITY
   );
 }

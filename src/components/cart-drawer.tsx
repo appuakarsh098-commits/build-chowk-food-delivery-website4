@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight } from "lucide-react";
 import { useCart } from "./providers";
 import { formatINR } from "@/lib/format";
+import { MAX_ORDER_ITEM_QUANTITY } from "@/lib/validation";
 
 export function CartDrawer() {
   const {
@@ -132,7 +133,8 @@ export function CartDrawer() {
                           <span className="w-5 text-center text-sm font-bold">{item.qty}</span>
                           <button
                             onClick={() => increment(item.id)}
-                            className="grid h-7 w-7 place-items-center rounded-full text-ink-soft transition-colors hover:bg-smoke hover:text-leaf"
+                            disabled={item.qty >= MAX_ORDER_ITEM_QUANTITY}
+                            className="grid h-7 w-7 place-items-center rounded-full text-ink-soft transition-colors hover:bg-smoke hover:text-leaf disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label="Increase"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -198,7 +200,9 @@ export function CartDrawer() {
                     className="group flex w-full items-center justify-between rounded-2xl bg-flame px-6 py-4 text-white shadow-pop transition-all hover:bg-flame-deep active:scale-[0.98]"
                   >
                     <span className="text-left">
-                      <span className="block text-xs font-medium opacity-80">{count} items</span>
+                      <span className="block text-xs font-medium opacity-80">
+                        {count} item{count === 1 ? "" : "s"}
+                      </span>
                       <span className="block text-lg font-bold">{formatINR(total)}</span>
                     </span>
                     <span className="flex items-center gap-2 text-sm font-bold">

@@ -21,6 +21,11 @@ import {
 } from "lucide-react";
 import { useAuth, useCart, useToast } from "./providers";
 import { formatINR, cn } from "@/lib/format";
+import {
+  MAX_DELIVERY_ADDRESS_LENGTH,
+  MAX_ORDER_ITEM_QUANTITY,
+  MIN_DELIVERY_ADDRESS_LENGTH,
+} from "@/lib/validation";
 
 const PAYMENT_METHODS = [
   { id: "UPI", label: "UPI", hint: "GPay, PhonePe, Paytm & more", icon: Wallet },
@@ -38,6 +43,16 @@ export function CheckoutClient() {
   const [landmark, setLandmark] = useState("Near Central Park");
   const [payment, setPayment] = useState<string>("UPI");
   const [placing, setPlacing] = useState(false);
+  const formattedAddress = `${address}${landmark ? ` (${landmark})` : ""}`;
+  const addressLength = formattedAddress.trim().length;
+  const addressMaxLength = Math.max(
+    0,
+    MAX_DELIVERY_ADDRESS_LENGTH - (landmark ? landmark.length + 3 : 0)
+  );
+  const landmarkMaxLength = Math.max(
+    0,
+    MAX_DELIVERY_ADDRESS_LENGTH - address.length - 3
+  );
 
   const deliveryFee = subtotal >= 499 || subtotal === 0 ? 0 : restaurant?.deliveryFee ?? 30;
   const taxes = Math.round(subtotal * 0.05);
@@ -51,7 +66,7 @@ export function CheckoutClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map((i) => ({ id: i.id, qty: i.qty })),
-          address: `${address}${landmark ? ` (${landmark})` : ""}`,
+          address: formattedAddress,
           paymentMethod: payment,
         }),
       });
@@ -147,6 +162,7 @@ export function CheckoutClient() {
             <textarea
               value={address}
               onChange={(e) => setAddress(e.target.value)}
+              maxLength={addressMaxLength}
               rows={3}
               className="mt-5 w-full resize-none rounded-2xl border border-smoke bg-cream px-4 py-3.5 text-sm font-medium outline-none focus:border-flame"
               placeholder="Flat / House no., Street, Area, City, PIN"
@@ -154,6 +170,7 @@ export function CheckoutClient() {
             <input
               value={landmark}
               onChange={(e) => setLandmark(e.target.value)}
+              maxLength={landmarkMaxLength}
               className="mt-3 w-full rounded-2xl border border-smoke bg-cream px-4 py-3.5 text-sm font-medium outline-none focus:border-flame"
               placeholder="Landmark (optional)"
             />
@@ -263,7 +280,12 @@ export function CheckoutClient() {
                     <Minus className="h-3 w-3" />
                   </button>
                   <span className="w-4 text-center text-xs font-bold">{item.qty}</span>
-                  <button onClick={() => increment(item.id)} className="grid h-5 w-5 place-items-center text-ink-soft hover:text-leaf" aria-label="Increase">
+                  <button
+                    onClick={() => increment(item.id)}
+                    disabled={item.qty >= MAX_ORDER_ITEM_QUANTITY}
+                    className="grid h-5 w-5 place-items-center text-ink-soft hover:text-leaf disabled:cursor-not-allowed disabled:opacity-50"
+                    aria-label="Increase"
+                  >
                     <Plus className="h-3 w-3" />
                   </button>
                 </span>
@@ -307,7 +329,11 @@ export function CheckoutClient() {
 
           <button
             onClick={placeOrder}
-            disabled={placing || address.trim().length < 10}
+            disabled={
+              placing ||
+              addressLength < MIN_DELIVERY_ADDRESS_LENGTH ||
+              addressLength > MAX_DELIVERY_ADDRESS_LENGTH
+            }
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-flame py-4 text-sm font-bold text-white shadow-pop transition-all hover:bg-flame-deep active:scale-[0.98] disabled:opacity-60"
           >
             {placing ? (
@@ -318,9 +344,14 @@ export function CheckoutClient() {
               <>Place order · {formatINR(total)}</>
             )}
           </button>
-          {address.trim().length < 10 && (
+          {addressLength < MIN_DELIVERY_ADDRESS_LENGTH && (
             <p className="mt-2 text-center text-xs font-semibold text-[#b03030]">
               Please enter a complete delivery address
+            </p>
+          )}
+          {addressLength > MAX_DELIVERY_ADDRESS_LENGTH && (
+            <p className="mt-2 text-center text-xs font-semibold text-[#b03030]">
+              Delivery address must be {MAX_DELIVERY_ADDRESS_LENGTH} characters or fewer
             </p>
           )}
         </motion.aside>

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { RestaurantCardData } from "@/lib/data";
 import { formatINR, cn } from "@/lib/format";
+import { MAX_ORDER_ITEM_QUANTITY } from "@/lib/validation";
 import { useCart, useToast, type CartRestaurant } from "./providers";
 
 export type MenuItemDTO = {
@@ -294,7 +295,8 @@ export function MenuClient({
                             <span className="w-5 text-center text-sm font-bold">{qty}</span>
                             <button
                               onClick={() => increment(item.id)}
-                              className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/20"
+                              disabled={qty >= MAX_ORDER_ITEM_QUANTITY}
+                              className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
                               aria-label={`Add one ${item.name}`}
                             >
                               <Plus className="h-3.5 w-3.5" />

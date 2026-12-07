@@ -3,7 +3,13 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { menuItems, orders, restaurants, type OrderItemSnapshot } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
-import { isOrderItem, isRecord } from "@/lib/validation";
+import {
+  MAX_DELIVERY_ADDRESS_LENGTH,
+  MIN_DELIVERY_ADDRESS_LENGTH,
+  isOrderItem,
+  isRecord,
+  MAX_ORDER_ITEM_QUANTITY,
+} from "@/lib/validation";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -44,7 +50,9 @@ export async function POST(req: NextRequest) {
     !rawItems.every(isOrderItem)
   ) {
     return NextResponse.json(
-      { error: "Cart must contain 1 to 30 valid items with quantities from 1 to 20." },
+      {
+        error: `Cart must contain 1 to 30 valid items with quantities from 1 to ${MAX_ORDER_ITEM_QUANTITY}.`,
+      },
       { status: 400 }
     );
   }
@@ -52,9 +60,14 @@ export async function POST(req: NextRequest) {
   if (new Set(items.map((item) => item.id)).size !== items.length) {
     return NextResponse.json({ error: "Duplicate cart items are not allowed." }, { status: 400 });
   }
-  if (address.length < 10 || address.length > 500) {
+  if (
+    address.length < MIN_DELIVERY_ADDRESS_LENGTH ||
+    address.length > MAX_DELIVERY_ADDRESS_LENGTH
+  ) {
     return NextResponse.json(
-      { error: "Delivery address must be between 10 and 500 characters." },
+      {
+        error: `Delivery address must be between ${MIN_DELIVERY_ADDRESS_LENGTH} and ${MAX_DELIVERY_ADDRESS_LENGTH} characters.`,
+      },
       { status: 400 }
     );
   }

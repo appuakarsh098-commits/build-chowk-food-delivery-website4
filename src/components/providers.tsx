@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isRecord, MAX_ORDER_ITEM_QUANTITY } from "@/lib/validation";
 
 /* ---------------------------------- Types --------------------------------- */
 
@@ -35,6 +36,32 @@ export type CartRestaurant = {
   slug: string;
   deliveryFee: number;
 };
+
+function isStoredCartItem(value: unknown): value is CartItem {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.price === "number" &&
+    Number.isFinite(value.price) &&
+    typeof value.isVeg === "boolean" &&
+    typeof value.imageUrl === "string" &&
+    typeof value.qty === "number" &&
+    Number.isInteger(value.qty) &&
+    value.qty > 0
+  );
+}
+
+function isStoredCartRestaurant(value: unknown): value is CartRestaurant {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    typeof value.slug === "string" &&
+    typeof value.deliveryFee === "number" &&
+    Number.isFinite(value.deliveryFee)
+  );
+}
 
 /* ---------------------------------- Auth ---------------------------------- */
 
@@ -134,9 +161,19 @@ function CartProvider({ children }: { children: ReactNode }) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          setItems(parsed.items ?? []);
-          setRestaurant(parsed.restaurant ?? null);
+          const parsed: unknown = JSON.parse(raw);
+          if (isRecord(parsed)) {
+            const restoredItems = Array.isArray(parsed.items)
+              ? parsed.items.filter(isStoredCartItem).map((item) => ({
+                  ...item,
+                  qty: Math.min(item.qty, MAX_ORDER_ITEM_QUANTITY),
+                }))
+              : [];
+            setItems(restoredItems);
+            setRestaurant(
+              isStoredCartRestaurant(parsed.restaurant) ? parsed.restaurant : null
+            );
+          }
         }
       } catch {
         /* ignore */
@@ -160,7 +197,11 @@ function CartProvider({ children }: { children: ReactNode }) {
       setItems((prev) => {
         const existing = prev.find((p) => p.id === item.id);
         if (existing) {
-          return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p));
+          return prev.map((p) =>
+            p.id === item.id && p.qty < MAX_ORDER_ITEM_QUANTITY
+              ? { ...p, qty: p.qty + 1 }
+              : p
+          );
         }
         return [...prev, { ...item, qty: 1 }];
       });
@@ -176,7 +217,13 @@ function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const increment = useCallback((id: string) => {
-    setItems((prev) => prev.map((p) => (p.id === id ? { ...p, qty: p.qty + 1 } : p)));
+    setItems((prev) =>
+      prev.map((p) =>
+        p.id === id && p.qty < MAX_ORDER_ITEM_QUANTITY
+          ? { ...p, qty: p.qty + 1 }
+          : p
+      )
+    );
   }, []);
 
   const decrement = useCallback((id: string) => {
