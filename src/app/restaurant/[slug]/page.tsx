@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { restaurants, menuItems } from "@/db/schema";
 import { MenuClient } from "@/components/menu-client";
+import { getMenuItemImageUrl } from "@/lib/menu-images";
 
 export const dynamic = "force-dynamic";
 
@@ -25,5 +26,13 @@ export default async function RestaurantPage({
     .from(menuItems)
     .where(eq(menuItems.restaurantId, restaurant.id));
 
-  return <MenuClient restaurant={restaurant} menu={menu} />;
+  return (
+    <MenuClient
+      restaurant={restaurant}
+      menu={menu.map((item) => ({
+        ...item,
+        imageUrl: getMenuItemImageUrl(item.imageUrl),
+      }))}
+    />
+  );
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { restaurants, menuItems } from "@/db/schema";
+import { getMenuItemImageUrl } from "@/lib/menu-images";
 
 export async function GET(
   _req: Request,
@@ -23,5 +24,11 @@ export async function GET(
     .from(menuItems)
     .where(eq(menuItems.restaurantId, restaurant.id));
 
-  return NextResponse.json({ restaurant, menu });
+  return NextResponse.json({
+    restaurant,
+    menu: menu.map((item) => ({
+      ...item,
+      imageUrl: getMenuItemImageUrl(item.imageUrl),
+    })),
+  });
 }
