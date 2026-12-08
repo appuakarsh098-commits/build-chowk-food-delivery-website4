@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ReceiptText, RotateCcw, MapPin, ChevronRight, Package } from "lucide-react";
-import { formatINR, formatDate } from "@/lib/format";
+import { formatINR, formatDate, isRemoteImageUrl } from "@/lib/format";
 import { useCart, useToast } from "./providers";
 import { OrderActions, type ReviewDTO } from "./order-actions";
 import type { OrderItemSnapshot } from "@/db/schema";
@@ -100,6 +100,7 @@ export function OrdersClient({
                     fill
                     className="object-cover"
                     sizes="48px"
+                    unoptimized={isRemoteImageUrl(order.restaurantImage)}
                   />
                 </div>
                 <div className="min-w-0 flex-1">

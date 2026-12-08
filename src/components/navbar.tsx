@@ -12,6 +12,7 @@ import {
   LogOut,
   ReceiptText,
   BadgePercent,
+  ShieldCheck,
   UtensilsCrossed,
 } from "lucide-react";
 import { useAuth, useCart, type AuthUser } from "./providers";
@@ -176,6 +177,14 @@ export function Navbar() {
               className="inline-flex rounded-full px-2 py-2.5 text-sm font-bold text-ink-soft transition-colors hover:text-flame sm:px-3"
             >
               Log in
+            </Link>
+            <Link
+              href="/admin"
+              aria-label="Admin sign in"
+              className="hidden items-center gap-1.5 rounded-full px-2 py-2.5 text-sm font-bold text-ink-soft transition-colors hover:text-flame sm:inline-flex sm:px-3"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Admin
             </Link>
             <Link
               href="/login?mode=signup"

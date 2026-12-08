@@ -20,7 +20,7 @@ import {
   LocateFixed,
 } from "lucide-react";
 import { useAuth, useCart, useToast } from "./providers";
-import { formatINR, cn } from "@/lib/format";
+import { formatINR, cn, isRemoteImageUrl } from "@/lib/format";
 import {
   MAX_DELIVERY_ADDRESS_LENGTH,
   MAX_ORDER_ITEM_QUANTITY,
@@ -249,6 +249,7 @@ export function CheckoutClient() {
                   fill
                   className="object-cover"
                   sizes="48px"
+                  unoptimized={isRemoteImageUrl(items[0]?.imageUrl ?? "/images/hero.svg")}
                 />
               </div>
             )}

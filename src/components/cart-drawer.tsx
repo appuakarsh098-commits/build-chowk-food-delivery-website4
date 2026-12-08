@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X, ArrowRight } from "lucide-react";
 import { useCart } from "./providers";
-import { formatINR } from "@/lib/format";
+import { formatINR, isRemoteImageUrl } from "@/lib/format";
 import { MAX_ORDER_ITEM_QUANTITY } from "@/lib/validation";
 
 export function CartDrawer() {
@@ -103,6 +103,7 @@ export function CartDrawer() {
                             fill
                             className="object-cover"
                             sizes="64px"
+                            unoptimized={isRemoteImageUrl(item.imageUrl)}
                           />
                         </div>
                         <div className="min-w-0 flex-1">

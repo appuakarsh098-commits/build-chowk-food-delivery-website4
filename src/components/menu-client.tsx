@@ -20,7 +20,7 @@ import {
   Clock3,
 } from "lucide-react";
 import type { RestaurantCardData } from "@/lib/data";
-import { formatINR, cn } from "@/lib/format";
+import { formatINR, cn, isRemoteImageUrl } from "@/lib/format";
 import { MAX_ORDER_ITEM_QUANTITY } from "@/lib/validation";
 import { useCart, useToast, type CartRestaurant } from "./providers";
 
@@ -129,6 +129,7 @@ export function MenuClient({
             className="object-cover"
             sizes="50vw"
             loading="eager"
+            unoptimized={isRemoteImageUrl(restaurant.imageUrl)}
           />
         </div>
         <div className="relative p-7 sm:p-10">
@@ -256,6 +257,7 @@ export function MenuClient({
                         fill
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                         sizes="(max-width: 640px) 100vw, 50vw"
+                        unoptimized={isRemoteImageUrl(item.imageUrl)}
                         loading={
                           category === groups[0]?.[0] && itemIndex === 0
                             ? "eager"

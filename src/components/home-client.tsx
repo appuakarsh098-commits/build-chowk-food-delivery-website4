@@ -19,7 +19,7 @@ import {
   Flame,
 } from "lucide-react";
 import { CATEGORIES, type RestaurantCardData } from "@/lib/data";
-import { formatINR, cn } from "@/lib/format";
+import { formatINR, cn, isRemoteImageUrl } from "@/lib/format";
 import { Reveal } from "./reveal";
 
 const MARQUEE_ITEMS = [
@@ -63,6 +63,7 @@ function RestaurantCard({ r }: { r: RestaurantCardData }) {
           fill
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          unoptimized={isRemoteImageUrl(r.imageUrl)}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
         {r.promoted && (

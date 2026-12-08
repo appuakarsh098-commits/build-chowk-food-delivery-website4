@@ -13,6 +13,10 @@ export function formatDate(date: Date | string): string {
   });
 }
 
+export function isRemoteImageUrl(src: string): boolean {
+  return /^https?:\/\//i.test(src);
+}
+
 export function cn(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
