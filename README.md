@@ -36,6 +36,19 @@ The local database is temporary and is reset when the dev process stops.
 4. Start with `npm run dev`, or build and run with `npm run build` and
    `npm start`.
 
+## Admin menu management
+
+Set `ADMIN_NAME` to `Akarsh`, `ADMIN_EMAIL` to `appuakarsh098@gmail.com`,
+`ADMIN_PASSWORD` to the chosen admin password, and `ADMIN_SESSION_SECRET` to a
+random secret of at least 32 characters in the server environment (for example
+in `.env.local` for local development). Generate a secret with
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+Do not commit `.env.local` or expose these values with `NEXT_PUBLIC_` variables.
+
+Open `/admin` to sign in and add or delete menu items. Admin sessions use an
+HttpOnly, signed cookie and expire after eight hours. The server independently
+checks the admin session on every menu create/delete request.
+
 ## API
 
 | Method | Path | Purpose |
@@ -43,6 +56,10 @@ The local database is temporary and is reset when the dev process stops.
 | `GET` | `/api/health` | Check database connectivity |
 | `GET` | `/api/restaurants` | List restaurants |
 | `GET` | `/api/restaurants/:slug` | Get a restaurant and its menu |
+| `POST` | `/api/admin/login` | Sign in to the admin dashboard |
+| `POST` | `/api/admin/logout` | Sign out of the admin dashboard |
+| `POST` | `/api/admin/menu-items` | Add a menu item (admin only) |
+| `DELETE` | `/api/admin/menu-items/:id` | Delete a menu item (admin only) |
 | `POST` | `/api/auth/signup` | Create an account |
 | `POST` | `/api/auth/login` | Sign in |
 | `POST` | `/api/auth/resend-confirmation` | Resend an email confirmation link |

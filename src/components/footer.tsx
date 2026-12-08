@@ -55,6 +55,7 @@ export function Footer() {
               <li><Link href="/orders" className="transition-colors hover:text-flame">Track order</Link></li>
               <li><Link href="/login" className="transition-colors hover:text-flame">Log in</Link></li>
               <li><Link href="/login?mode=signup" className="transition-colors hover:text-flame">Create account</Link></li>
+              <li><Link href="/admin" className="transition-colors hover:text-flame">Admin sign in</Link></li>
             </ul>
           </div>
 
