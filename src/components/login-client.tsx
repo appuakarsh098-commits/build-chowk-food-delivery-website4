@@ -152,6 +152,11 @@ export function LoginClient({
             ? "Log in to keep ordering your favourites."
             : "Create an account in seconds. Your taste buds will thank you."}
         </p>
+        <p className="mt-2 text-sm text-ink-soft">
+          {mode === "login"
+            ? "Use the email and password you registered with. Name and phone are only used during sign up."
+            : "Name and phone can be entered freely. Use a valid email address and a password of at least 6 characters."}
+        </p>
 
         {/* Tabs */}
         <div className="mt-7 grid grid-cols-2 rounded-2xl border border-smoke bg-paper p-1.5">

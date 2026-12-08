@@ -173,16 +173,17 @@ export function Navbar() {
           <>
             <Link
               href="/login"
-              className="hidden rounded-full px-3 py-2.5 text-sm font-bold text-ink-soft transition-colors hover:text-flame sm:inline-flex"
+              className="inline-flex rounded-full px-2 py-2.5 text-sm font-bold text-ink-soft transition-colors hover:text-flame sm:px-3"
             >
               Log in
             </Link>
             <Link
               href="/login?mode=signup"
+              aria-label="Create account"
               className="flex items-center gap-2 rounded-full bg-flame px-4 py-2.5 text-sm font-bold text-white shadow-pop transition-all hover:bg-flame-deep active:scale-95"
             >
               <UserIcon className="h-4 w-4" />
-              <span>Create account</span>
+              <span className="hidden sm:inline">Create account</span>
             </Link>
           </>
         )}

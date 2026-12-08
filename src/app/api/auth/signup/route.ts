@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { hashPassword } from "@/lib/password";
 import {
-  createSession,
+  createDbUserWithSession,
+  findDbUserByEmail,
   publicUser,
   syncSupabaseUserToDb,
 } from "@/lib/auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isRecord, isValidEmail } from "@/lib/validation";
@@ -64,8 +62,52 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const existing = await findDbUserByEmail(normalized);
+    if (existing) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 }
+      );
+    }
+
     if (isSupabaseAuthConfigured()) {
       const supabase = await createSupabaseServerClient();
+      const admin = createSupabaseAdminClient();
+
+      if (admin) {
+        const { data: created, error: adminError } =
+          await admin.auth.admin.createUser({
+            email: normalized,
+            password,
+            email_confirm: true,
+            user_metadata: {
+              name: trimmedName,
+              phone: trimmedPhone,
+            },
+          });
+
+        if (adminError) {
+          const isConflict = adminError.message.toLowerCase().includes("already");
+          return NextResponse.json(
+            {
+              error: isConflict
+                ? "An account with this email already exists."
+                : "Unable to create account. Please check your details and try again.",
+            },
+            { status: isConflict ? 409 : 400 }
+          );
+        }
+
+        if (created.user) {
+          await supabase.auth.signInWithPassword({ email: normalized, password });
+          const dbUser = await syncSupabaseUserToDb(created.user, {
+            name: trimmedName,
+            phone: trimmedPhone,
+          });
+          return NextResponse.json({ user: publicUser(dbUser) });
+        }
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: normalized,
         password,
@@ -86,21 +128,24 @@ export async function POST(req: NextRequest) {
           message.includes("email address not authorized") ||
           message.includes("error sending confirmation email");
 
+        if (isEmailRateLimited || isEmailDeliveryFailure) {
+          console.warn(
+            "Supabase confirmation email unavailable; creating user directly in Supabase Postgres.",
+            { code: error.code, status: error.status }
+          );
+          const dbUser = await createDbUserWithSession({
+            name: trimmedName,
+            email: normalized,
+            phone: trimmedPhone,
+            password,
+          });
+          return NextResponse.json({ user: publicUser(dbUser) });
+        }
+
         console.error("Supabase signup failed", {
           code: error.code,
           status: error.status,
         });
-
-        if (isEmailRateLimited || isEmailDeliveryFailure) {
-          return NextResponse.json(
-            {
-              error: isEmailRateLimited
-                ? "Confirmation emails are temporarily rate-limited. Try again later or configure custom SMTP in Supabase."
-                : "Supabase cannot send a confirmation email to this address. Configure custom SMTP in Supabase Auth settings.",
-            },
-            { status: isEmailRateLimited ? 429 : 503 }
-          );
-        }
 
         return NextResponse.json(
           {
@@ -147,29 +192,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ user: publicUser(dbUser) });
     }
 
-    const [existing] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, normalized))
-      .limit(1);
-    if (existing) {
-      return NextResponse.json(
-        { error: "An account with this email already exists." },
-        { status: 409 }
-      );
-    }
-
-    const [user] = await db
-      .insert(users)
-      .values({
-        name: trimmedName,
-        email: normalized,
-        phone: trimmedPhone,
-        passwordHash: hashPassword(password),
-      })
-      .returning();
-
-    await createSession(user.id);
+    const user = await createDbUserWithSession({
+      name: trimmedName,
+      email: normalized,
+      phone: trimmedPhone,
+      password,
+    });
     return NextResponse.json({ user: publicUser(user) });
   } catch (err) {
     console.error("signup error", err);

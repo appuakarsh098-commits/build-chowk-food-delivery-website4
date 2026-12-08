@@ -1,5 +1,7 @@
 .next/
+.netlify/
 node_modules/
 *.tsbuildinfo
+*.log
 .env*
 !.env.example

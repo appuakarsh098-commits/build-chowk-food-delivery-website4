@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { db } from "@/db";
 import { sessions, users, type User } from "@/db/schema";
-import { generateToken } from "./password";
+import { generateToken, hashPassword, verifyPassword } from "./password";
 import { isSupabaseAuthConfigured } from "./supabase/config";
 import { createSupabaseServerClient } from "./supabase/server";
 
@@ -39,6 +39,47 @@ export async function destroySession() {
   }
 }
 
+export async function findDbUserByEmail(email: string): Promise<User | null> {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email.toLowerCase().trim()))
+    .limit(1);
+  return user ?? null;
+}
+
+export async function createDbUserWithSession(input: {
+  name: string;
+  email: string;
+  phone: string | null;
+  password: string;
+}): Promise<User> {
+  const [user] = await db
+    .insert(users)
+    .values({
+      name: input.name,
+      email: input.email.toLowerCase().trim(),
+      phone: input.phone,
+      passwordHash: hashPassword(input.password),
+    })
+    .returning();
+
+  await createSession(user.id);
+  return user;
+}
+
+export async function authenticateDbUser(
+  email: string,
+  password: string
+): Promise<User | null> {
+  const user = await findDbUserByEmail(email);
+  if (!user || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+    return null;
+  }
+  await createSession(user.id);
+  return user;
+}
+
 export async function syncSupabaseUserToDb(
   authUser: Pick<SupabaseAuthUser, "id" | "email" | "user_metadata">,
   overrides?: { name?: string; phone?: string | null }
@@ -67,11 +108,7 @@ export async function syncSupabaseUserToDb(
   if (byId) return byId;
 
   if (email) {
-    const [byEmail] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
+    const byEmail = await findDbUserByEmail(email);
     if (byEmail) return byEmail;
   }
 
@@ -99,17 +136,7 @@ export async function syncSupabaseUserToDb(
   throw new Error("Could not sync Supabase user to database.");
 }
 
-export async function getSessionUser(): Promise<User | null> {
-  if (isSupabaseAuthConfigured()) {
-    const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error || !user) return null;
-    return await syncSupabaseUserToDb(user);
-  }
-
+async function getDbSessionUser(): Promise<User | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -128,6 +155,21 @@ export async function getSessionUser(): Promise<User | null> {
     return null;
   }
   return row.user;
+}
+
+export async function getSessionUser(): Promise<User | null> {
+  if (isSupabaseAuthConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (!error && user) {
+      return await syncSupabaseUserToDb(user);
+    }
+  }
+
+  return await getDbSessionUser();
 }
 
 export function publicUser(user: User) {
