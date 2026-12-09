@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 
 export function AdminLoginClient({ configured }: { configured: boolean }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState("Akarsh");
+  const [email, setEmail] = useState("appuakarsh098@gmail.com");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
